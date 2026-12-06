@@ -37,6 +37,9 @@ class OrdersTable
                 TextColumn::make('recipient_name')
                     ->label('Ім\'я отримувача')
                     ->searchable(),
+                TextColumn::make('recipient_phone')
+                    ->label('Телефон отримувача')
+                    ->searchable(),
                 TextColumn::make('status')
                     ->label('Статус')
                     ->searchable(),

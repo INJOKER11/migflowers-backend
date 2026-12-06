@@ -202,6 +202,8 @@ return [
         'delivery_address' => 'адреса доставки',
         'delivery_date' => 'дата доставки',
         'recipient_name' => 'ім\'я отримувача',
+        'recipient_phone' => 'телефон отримувача',
+        'for_self' => 'для кого букет',
         'card_message' => 'текст листівки',
         'payment_method' => 'спосіб оплати',
         'items' => 'товари',

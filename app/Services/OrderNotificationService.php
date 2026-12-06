@@ -44,9 +44,8 @@ class OrderNotificationService
        return "🌸 <b>Нове замовлення</b>\n\n"
             . '🧾 Замовлення: #' . e($order->order_number) . "\n\n"
             . $this->deliveryLines($order)
-            . '👤 ' . e($order->customer_name) . "\n"
-            . '📞 ' . e($order->customer_phone) . "\n"
-            . '✉️ ' . e($order->customer_email) . "\n\n"
+            . $this->customerLines($order)
+            . $this->recipientLines($order)
             . "<b>Товари:</b>\n{$this->itemLines($order)}\n\n"
             . ($order->card_fee > 0 ? "🎴 Листівка: +{$order->card_fee} ₴\n" : '')
             . ($order->card_message ? '💌 Текст листівки: ' . e($order->card_message) . "\n" : '')
@@ -86,14 +85,54 @@ class OrderNotificationService
             })
             ->implode("\n");
     }
+    /**
+     * Who placed and pays for the order — the person the shop talks to about
+     * it. Labelled, so nobody mistakes this number for the recipient's.
+     */
+    public function customerLines(Order $order): string
+    {
+        return "👤 <b>Замовник</b> (питання щодо замовлення — сюди)\n"
+            . e($order->customer_name) . "\n"
+            . '📞 ' . e($order->customer_phone) . "\n"
+            . '✉️ ' . e($order->customer_email) . "\n\n";
+    }
+
+    /**
+     * Who the bouquet goes to. A bouquet for someone else is often a surprise:
+     * the recipient is called only to hand it over.
+     */
+    public function recipientLines(Order $order): string
+    {
+        if ($order->delivery_method !== 'delivery') {
+            return '';
+        }
+
+        if ($order->for_self === true) {
+            return "🎁 <b>Отримувач:</b> сам замовник\n\n";
+        }
+
+        if ($order->for_self === false) {
+            return "🎁 <b>Отримувач — інша людина</b> (дзвонити лише курʼєру, щоб передати букет)\n"
+                . e($order->recipient_name) . "\n"
+                . '📞 ' . e($order->recipient_phone) . "\n\n";
+        }
+
+        // Placed before the storefront asked who the bouquet is for.
+        return $order->recipient_name
+            ? '🎁 <b>Отримувач:</b> ' . e($order->recipient_name) . "\n\n"
+            : '';
+    }
+
     public function deliveryLines(Order $order): string
     {
         if($order->delivery_method !== 'delivery'){
-            return "🏃 Самовивіз\n";
+            return "🏃 <b>Самовивіз</b>\n\n";
         }
 
-       return "📅 Дата: <b>{$order->delivery_date->format('d.m.Y')}</b>\n"
+       return "🚚 <b>Доставка</b>\n"
+            . "📅 Дата: <b>{$order->delivery_date->format('d.m.Y')}</b>\n"
             . '📍 ' . e($order->delivery_address) . "\n"
-            . ($order->district ? '🏘 Район: ' . e($order->district->getTranslation('name', 'uk')) . "\n" : '');
+            . ($order->district ? '🏘 Район: ' . e($order->district->getTranslation('name', 'uk')) . "\n" : '')
+            . "\n";
     }
 }

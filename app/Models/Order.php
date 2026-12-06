@@ -20,6 +20,8 @@ class Order extends Model
         'delivery_fee',
         'card_fee',
         'recipient_name',
+        'recipient_phone',
+        'for_self',
         'card_message',
         'comment',
         'status',
@@ -41,6 +43,7 @@ class Order extends Model
         'delivery_fee' => 'decimal:2',
         'card_fee' => 'decimal:2',
         'discount_amount' => 'decimal:2',
+        'for_self' => 'boolean',
     ];
 
     public function items(): HasMany

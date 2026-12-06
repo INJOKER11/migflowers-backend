@@ -34,7 +34,9 @@ class StoreOrderRequest extends FormRequest
             'district_id' => 'nullable|exists:districts,id',
             'delivery_date' => 'nullable|date|after_or_equal:today',
             'with_card' => 'nullable|boolean',
-            'recipient_name' => 'nullable|string',
+            'for_self' => 'nullable|boolean',
+            'recipient_name' => 'nullable|string|max:255',
+            'recipient_phone' => 'nullable|string|max:32',
             'card_message' => 'nullable|string',
             'comment' => 'nullable|string',
             'payment_method' => 'required|in:online,on_site,card',
@@ -56,6 +58,17 @@ class StoreOrderRequest extends FormRequest
             ['delivery_address', 'district_id', 'delivery_date'],
             'required',
             fn ($input) => $input->delivery_method === 'delivery'
+        );
+
+        /* A bouquet for someone else: the courier needs that person's name and
+           phone, kept apart from the customer's. Only when the customer said so
+           — `for_self` is absent from orders placed by an older storefront. */
+        $validator->sometimes(
+            ['recipient_name', 'recipient_phone'],
+            'required',
+            fn ($input) => $input->delivery_method === 'delivery'
+                && $input->for_self !== null
+                && filter_var($input->for_self, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === false
         );
 
         $validator->after(function ($validator) {
