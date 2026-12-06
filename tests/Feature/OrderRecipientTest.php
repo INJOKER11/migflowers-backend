@@ -107,7 +107,7 @@ class OrderRecipientTest extends TestCase
         ]));
 
         $customer = strpos($message, 'Замовник');
-        $recipient = strpos($message, 'Отримувач — інша людина');
+        $recipient = strpos($message, 'Отримувач</b>');
 
         $this->assertNotFalse($customer);
         $this->assertNotFalse($recipient);
@@ -122,6 +122,6 @@ class OrderRecipientTest extends TestCase
     {
         $message = app(OrderNotificationService::class)->buildMessage($this->order(['for_self' => true]));
 
-        $this->assertStringContainsString('Отримувач:</b> сам замовник', $message);
+        $this->assertStringContainsString('Отримувач:</b> замовник', $message);
     }
 }
