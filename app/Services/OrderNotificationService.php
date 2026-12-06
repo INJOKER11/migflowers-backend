@@ -91,7 +91,7 @@ class OrderNotificationService
      */
     public function customerLines(Order $order): string
     {
-        return "👤 <b>Замовник</b> (питання щодо замовлення — сюди)\n"
+        return "👤 <b>Замовник</b>\n"
             . e($order->customer_name) . "\n"
             . '📞 ' . e($order->customer_phone) . "\n"
             . '✉️ ' . e($order->customer_email) . "\n\n";
@@ -108,11 +108,11 @@ class OrderNotificationService
         }
 
         if ($order->for_self === true) {
-            return "🎁 <b>Отримувач:</b> сам замовник\n\n";
+            return "🎁 <b>Отримувач:</b> замовник\n\n";
         }
 
         if ($order->for_self === false) {
-            return "🎁 <b>Отримувач — інша людина</b> (дзвонити лише курʼєру, щоб передати букет)\n"
+            return "🎁 <b>Отримувач</b>\n"
                 . e($order->recipient_name) . "\n"
                 . '📞 ' . e($order->recipient_phone) . "\n\n";
         }
