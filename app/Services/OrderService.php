@@ -22,6 +22,10 @@ class OrderService
 
             $calc = $this->pricing->calculate($validated, $promoCode);
 
+            $forSelf = isset($validated['for_self']) && $validated['delivery_method'] === 'delivery'
+                ? (bool) $validated['for_self']
+                : null;
+
             $order = Order::create([
                 'customer_name' => $validated['customer_name'],
                 'total_amount' => $calc['total'],
@@ -34,7 +38,10 @@ class OrderService
                 'delivery_method' => $validated['delivery_method'],
                 'delivery_fee' => $calc['deliveryFee'],
                 'card_fee' => $calc['cardFee'],
-                'recipient_name' => $validated['recipient_name'] ?? null,
+                'for_self' => $forSelf,
+                // For themselves means there is no separate recipient to call.
+                'recipient_name' => $forSelf ? null : ($validated['recipient_name'] ?? null),
+                'recipient_phone' => $forSelf ? null : ($validated['recipient_phone'] ?? null),
                 'card_message' => $validated['card_message'] ?? null,
                 'comment' => $validated['comment'] ?? null,
                 'payment_method' => $validated['payment_method'],

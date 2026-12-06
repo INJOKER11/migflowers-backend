@@ -47,8 +47,17 @@ class OrderForm
                     ->required()
                     ->numeric()
                     ->default(0),
+                // A select, not a toggle: a toggle would save an old order's
+                // "not asked" (null) as "for someone else" on the first edit.
+                Select::make('for_self')
+                    ->label('Кому букет')
+                    ->options([1 => 'Для себе (отримувач — сам замовник)', 0 => 'Для іншої людини'])
+                    ->placeholder('Не вказано'),
                 TextInput::make('recipient_name')
                     ->label('Ім\'я отримувача'),
+                TextInput::make('recipient_phone')
+                    ->label('Телефон отримувача')
+                    ->tel(),
                 Textarea::make('card_message')
                     ->label('Текст листівки')
                     ->columnSpanFull(),
